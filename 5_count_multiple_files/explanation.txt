@@ -19,12 +19,13 @@ A. LEXICAL ANALYZER (count.l):
      * `[ \t]+`
        Matches one or more spaces or tabs and returns `' '` to indicate whitespace.
 
-     * `[^ \t\n]+`
-       Matches any sequence of non-whitespace characters (representing a word).
-       Returns `'w'` to indicate a word token. (Note: `yyleng` holds the word length).
+     * `[a-zA-Z0-9]+`
+       Matches contiguous alphanumeric characters (words) and returns `'w'`.
+       (Note: `yyleng` holds the matched word length).
 
      * `.`
-       Matches any single remaining character and returns `'c'`.
+       Matches any other single character (such as punctuation or special
+       characters) and returns `'c'`.
 
    - `yywrap()`:
      Returns 1 indicating EOF for the current file stream.
@@ -34,23 +35,26 @@ B. SYNTAX ANALYZER / PARSER (count.y):
      * `#include <stdio.h>`
      * `extern FILE *yyin;`: Pointer to the input file stream used by Lex.
      * `extern int yyleng;`: Stores the length of the matched token from Lex.
+     * `int yylex();`: Prototype for the lexical scanner.
+     * `int yyerror(const char *s);`: Prototype for the error handler (must accept
+       `const char *s` so Bison can invoke it with the error message).
      * `int ch = 0, words = 0, lines = 0;`: Global counters for characters,
        words, and lines.
 
    - Grammar Section (%% ... %%):
      Recursive accumulator grammar `input`:
      * `input '\n'` -> `{ lines++; ch++; }`
-       When a newline is parsed, increments both `lines` and `ch`.
+       When a newline token is received, increments both `lines` and `ch`.
 
      * `input ' '`  -> `{ ch++; }`
-       When space token is parsed, increments character count `ch`.
+       When whitespace token `' '` is received, increments character count `ch`.
 
      * `input 'w'`  -> `{ words++; ch += yyleng; }`
-       When a word token `'w'` is parsed, increments `words` by 1 and adds the
+       When word token `'w'` is received, increments `words` by 1 and adds the
        actual word length (`yyleng`) to `ch`.
 
      * `input 'c'`  -> `{ ch++; }`
-       When any other character token `'c'` is parsed, increments `ch`.
+       When any other character token `'c'` is received, increments `ch`.
 
      * `| /* empty */ ;`
        Base epsilon production to start the recursive chain.
@@ -71,7 +75,7 @@ B. SYNTAX ANALYZER / PARSER (count.y):
      * Closes the file: `fclose(fp);`.
 
    - Error Routine:
-     * `int yyerror()`: Returns 0 to handle errors silently without crashing.
+     * `int yyerror(const char *s)`: Returns 0 to handle errors cleanly.
 
 3. COMPILATION AND EXECUTION STEPS:
 --------------------------------------------------------------------------------
@@ -103,10 +107,10 @@ On Windows (using WinFlexBison / MinGW):
   Step 3: gcc y.tab.c lex.yy.c -o count.exe
   Step 4: count.exe file1.txt file2.txt file3.txt
 
-4. SAMPLE RUN (with file1.txt and file2.txt):
+4. SAMPLE RUN:
 --------------------------------------------------------------------------------
 Command:
-  $ ./count file1.txt file2.txt
+  $ ./count file1.txt file2.txt file3.txt
 
 Output:
 --------------------------------------------------
@@ -119,4 +123,9 @@ File: file2.txt
 Characters = 142
 Words = 18
 Lines = 4
+
+File: file3.txt
+Characters = 74
+Words = 10
+Lines = 3
 --------------------------------------------------

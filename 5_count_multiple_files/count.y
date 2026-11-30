@@ -4,7 +4,7 @@
 extern FILE *yyin;
 extern int yyleng;
 int yylex();
-int yyerror();
+int yyerror(const char *s);
 
 int ch = 0, words = 0, lines = 0;
 %}
@@ -48,7 +48,7 @@ int main(int argc, char *argv[])
     return 0;
 }
 
-int yyerror()
+int yyerror(const char *s)
 {
     return 0;
 }

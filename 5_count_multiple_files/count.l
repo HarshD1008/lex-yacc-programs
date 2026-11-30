@@ -3,10 +3,10 @@
 %}
 
 %%
-\n        { return '\n'; }
-[ \t]+    { return ' '; }
-[^ \t\n]+ { return 'w'; }
-.         { return 'c'; }
+\n              { return '\n'; }
+[ \t]+          { return ' '; }
+[a-zA-Z0-9]+    { return 'w'; }
+.               { return 'c'; }
 %%
 
 int yywrap()

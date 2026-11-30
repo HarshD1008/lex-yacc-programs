@@ -1,44 +1,76 @@
 ================================================================================
-PROGRAM 2: RECOGNIZE VERBS IN A GIVEN SENTENCE
+PROGRAM 2: RECOGNIZE VERBS GIVEN IN A SENTENCE
 ================================================================================
 
 1. PROBLEM STATEMENT:
 --------------------------------------------------------------------------------
-Write a Lex program that identifies and recognizes whether each word in a given
-input sentence or text file is a Verb or Not a Verb.
+Write a Lex program to recognize verbs in a given sentence using a lookup table
+(string array) and string comparison in C.
 
-2. LEX FILE STRUCTURE EXPLANATION (verbs.l):
+2. DETAILED CODE EXPLANATION (verbs.l):
 --------------------------------------------------------------------------------
-- Option `%option caseless`:
-  Instructs Flex to match patterns without case sensitivity, so "Is", "is", and
-  "IS" are all treated equivalently without having to write duplicate patterns.
+A standard Lex file consists of three sections:
 
-- Declarations section (%{ ... %}):
-  - Declares counters `verb_count` and `non_verb_count`.
-  - Includes `<stdio.h>` and `<string.h>`.
+A. DECLARATIONS / DEFINITION SECTION (%{ ... %}):
+   - Header Files:
+     * `<stdio.h>`: For standard input/output (`printf`).
+     * `<string.h>`: For string comparison function (`strcmp`).
 
-- Rules section (%% ... %%):
-  Lex resolves matching conflicts using two primary rules:
-    Rule 1: Longest match wins.
-    Rule 2: If lengths are equal, the first rule listed in the file wins.
+   - Pre-defined Verbs Array:
+     ```c
+     char *verbs[] = {
+         "run", "eat", "play", "write",
+         "read", "dance", "sing", "sleep",
+         "walk", "jump", "study", "drink"
+     };
+     ```
+     An array of strings holding 12 predefined verb keywords.
 
-  Because of Rule 2:
-  - First Rule: A comprehensive list of common helping verbs (is, am, are, was,
-    were, do, does, did, have, has, had, will, would, can, could, should, etc.)
-    and action verbs (go, write, read, play, study, speak, run, dance, etc.).
-    When a word matches this pattern, it is classified as "VERB" and `verb_count`
-    is incremented.
-  - Second Rule (`[a-zA-Z]+`): Any word that does not match the verb list falls
-    through to this general rule and is classified as "NOT A VERB".
-  - Subsequent Rules: Ignores spaces, tabs, punctuation marks, and newlines.
+   - Lookup Helper Function (`isVerb`):
+     ```c
+     int isVerb(char *word)
+     {
+         int i;
+         for(i = 0; i < 12; i++)
+         {
+             if(strcmp(word, verbs[i]) == 0)
+                 return 1;
+         }
+         return 0;
+     }
+     ```
+     * Takes the matched word `word` (passed from `yytext`).
+     * Iterates through the `verbs` array.
+     * Uses `strcmp(word, verbs[i]) == 0` to check for an exact match.
+     * Returns 1 if the word is in the list of verbs; otherwise returns 0.
 
-- User Subroutines section:
-  - `int yywrap(void)`: Returns 1 indicating the scanner should stop at EOF.
-  - `main(int argc, char *argv[])`:
-    - Checks for file arguments (`argv[1]`). If present, directs `yyin` to the file.
-    - Otherwise, provides an interactive prompt for live terminal input.
-    - Calls `yylex()`.
-    - Outputs summary counts of total verbs and non-verbs.
+B. RULES SECTION (%% ... %%):
+   1. `[a-zA-Z]+`
+      - Matches any contiguous sequence of uppercase and lowercase letters (a word).
+      - Action:
+        Calls `isVerb(yytext)`:
+        * If it returns 1 (match found):
+            `printf("%s : Verb\n", yytext);`
+        * If it returns 0 (no match):
+            `printf("%s : Not a verb\n", yytext);`
+
+   2. `[ \t\n]+  ;`
+      - Matches one or more spaces, tabs, or newline characters.
+      - The empty action `;` ignores whitespace and moves to the next token.
+
+   3. `.         ;`
+      - Matches any other single character (such as punctuation marks `.`, `,`, `!`).
+      - The empty action `;` silently ignores them.
+
+C. AUXILIARY C CODE SECTION:
+   - `int main()`:
+     - Prompts user with `printf("Enter a sentence:\n");`.
+     - Calls `yylex()` to begin tokenization and lexical analysis.
+     - Returns 0 when scanning is complete.
+
+   - `int yywrap()`:
+     - Called when End-of-File (EOF) is reached.
+     - Returning 1 indicates that input scanning is finished.
 
 3. COMPILATION AND EXECUTION STEPS:
 --------------------------------------------------------------------------------
@@ -47,44 +79,41 @@ Prerequisites:
   - GCC (C Compiler)
 
 On Linux / Ubuntu / WSL / macOS:
-  Step 1: Generate the scanner C code:
+  Step 1: Generate the C scanner file:
           $ flex verbs.l
-          (Generates `lex.yy.c`)
+          (Creates `lex.yy.c`)
 
-  Step 2: Compile with GCC:
+  Step 2: Compile the scanner code using GCC:
           $ gcc lex.yy.c -o verbs
 
-  Step 3: Run with sample file:
-          $ ./verbs sample.txt
-
-  Interactive Mode:
+  Step 3: Run the program:
           $ ./verbs
-          Type sentence: "They will dance and sing joyfully."
-          Press [Ctrl + D] (Linux/macOS) or [Ctrl + Z then Enter] (Windows).
+
+  Step 4: Enter your sentence, then press:
+          - [Ctrl + D] on Linux/macOS to signal EOF.
+          - Or run with a redirected file:
+            $ ./verbs < sample.txt
 
 On Windows (using WinFlexBison / MinGW):
   Step 1: win_flex verbs.l
   Step 2: gcc lex.yy.c -o verbs.exe
-  Step 3: verbs.exe sample.txt
+  Step 3: verbs.exe
+  Step 4: Type text and press [Ctrl + Z] followed by [Enter] to terminate.
 
-4. EXPECTED OUTPUT (for sample.txt snippet):
+4. SAMPLE RUN:
 --------------------------------------------------------------------------------
-WORD                    CLASSIFICATION
-------------------------------------------
-The                  -> NOT A VERB
-students             -> NOT A VERB
-study                -> VERB
-hard                 -> NOT A VERB
-every                -> VERB / NOT A VERB (NOT A VERB)
-day                  -> NOT A VERB
-She                  -> NOT A VERB
-is                   -> VERB
-writing              -> NOT A VERB
-a                    -> NOT A VERB
-letter               -> NOT A VERB
-while                -> NOT A VERB
-he                   -> NOT A VERB
-reads                -> VERB
-a                    -> NOT A VERB
-book                 -> NOT A VERB
-------------------------------------------
+Input:
+--------------------------------------------------
+Enter a sentence:
+they play and dance well
+[Ctrl + D]
+--------------------------------------------------
+
+Output:
+--------------------------------------------------
+they : Not a verb
+play : Verb
+and : Not a verb
+dance : Verb
+well : Not a verb
+--------------------------------------------------

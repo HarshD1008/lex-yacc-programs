@@ -9,13 +9,15 @@ This repository contains standard compiler design laboratory programs implemente
 ```
 lex-yacc-programs/
 │
+├── README.md
+│
 ├── 1_count_chars_words_lines/
-│   ├── count.l               # Lex specification for character/word/line counting
+│   ├── count.l               # Lex specification for character/word/line/sentence counting
 │   ├── sample.txt            # Sample test input
 │   └── explanation.txt       # Detailed breakdown and execution guide
 │
 ├── 2_recognize_verbs/
-│   ├── verbs.l               # Lex specification to identify verbs vs non-verbs
+│   ├── verbs.l               # Lex specification using array lookup to identify verbs
 │   ├── sample.txt            # Sample test sentences
 │   └── explanation.txt       # Detailed breakdown and execution guide
 │
@@ -26,12 +28,13 @@ lex-yacc-programs/
 │
 ├── 4_simple_calculator/
 │   ├── calc.l                # Lexer for arithmetic tokens
-│   ├── calc.y                # Yacc parser with precedence and grammar rules
+│   ├── calc.y                # Yacc parser evaluating arithmetic expressions
 │   ├── test_input.txt        # Sample arithmetic test expressions
 │   └── explanation.txt       # Detailed breakdown and execution guide
 │
 └── 5_count_multiple_files/
-    ├── multi_count.l         # Multi-file word/char/line counter (similar to wc)
+    ├── count.l               # Lexer returning token categories (w, c, space, newline)
+    ├── count.y               # Yacc parser counting across multiple files
     ├── file1.txt             # Sample test file 1
     ├── file2.txt             # Sample test file 2
     ├── file3.txt             # Sample test file 3
@@ -58,7 +61,7 @@ brew install flex bison
 ### Windows:
 - Install **WinFlexBison** or use **MSYS2** / **MinGW**:
   - Download from: [https://github.com/lexxmark/winflexbison](https://github.com/lexxmark/winflexbison)
-  - Alternatively, use **WSL (Windows Subsystem for Linux)**.
+  - Alternatively, run inside **WSL (Windows Subsystem for Linux)**.
 
 ---
 
@@ -69,7 +72,7 @@ brew install flex bison
 cd 1_count_chars_words_lines
 flex count.l
 gcc lex.yy.c -o count
-./count sample.txt
+./count
 ```
 
 ### 2. Recognize Verbs in a Sentence
@@ -77,7 +80,7 @@ gcc lex.yy.c -o count
 cd ../2_recognize_verbs
 flex verbs.l
 gcc lex.yy.c -o verbs
-./verbs sample.txt
+./verbs
 ```
 
 ### 3. Recognize Multiple Parts of Speech
@@ -85,7 +88,7 @@ gcc lex.yy.c -o verbs
 cd ../3_parts_of_speech
 flex pos.l
 gcc lex.yy.c -o pos
-./pos sample.txt
+./pos
 ```
 
 ### 4. Simple Calculator (Lex & Yacc)
@@ -93,17 +96,17 @@ gcc lex.yy.c -o pos
 cd ../4_simple_calculator
 bison -d calc.y
 flex calc.l
-gcc calc.tab.c lex.yy.c -lm -o calc
+gcc calc.tab.c lex.yy.c -o calc
 ./calc
 ```
-*Note: `-lm` links the C standard math library.*
 
-### 5. Count Characters, Words, and Lines across Multiple Files
+### 5. Count Characters, Words, and Lines across Multiple Files (Lex & Yacc)
 ```bash
 cd ../5_count_multiple_files
-flex multi_count.l
-gcc lex.yy.c -o multi_count
-./multi_count file1.txt file2.txt file3.txt
+yacc -d count.y
+lex count.l
+gcc y.tab.c lex.yy.c -o count
+./count file1.txt file2.txt file3.txt
 ```
 
 ---

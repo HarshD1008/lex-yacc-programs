@@ -4,47 +4,78 @@ PROGRAM 3: RECOGNIZE MULTIPLE PARTS OF SPEECH
 
 1. PROBLEM STATEMENT:
 --------------------------------------------------------------------------------
-Write a Lex program that parses input text and categorizes words into multiple
-parts of speech, including:
-  1. Pronouns
-  2. Verbs
-  3. Adverbs
-  4. Adjectives
-  5. Prepositions
-  6. Conjunctions
-  7. Nouns
-  8. Other / Unrecognized words
+Write a Lex program to recognize and classify words into multiple parts of
+speech (Pronoun, Verb, Adverb, Adjective, Preposition, Conjunction, Noun,
+or Other).
 
-2. LEX FILE STRUCTURE EXPLANATION (pos.l):
+2. DETAILED CODE EXPLANATION (pos.l):
 --------------------------------------------------------------------------------
-- Option `%option caseless`:
-  Ensures word comparisons are case-insensitive so words at the start of
-  sentences (e.g., "She", "The", "Quickly") match identical lowercase patterns.
+A standard Lex file consists of three sections:
 
-- Declarations section (%{ ... %}):
-  - Counters for each part of speech category.
-  - Standard I/O headers.
+A. DECLARATIONS / DEFINITION SECTION (%{ ... %}):
+   - Includes `<stdio.h>` for standard input/output functions (`printf`).
 
-- Rules section (%% ... %%):
-  Tokens are tested against ordered rules:
-  1. Pronoun rule: Matches words like he, she, it, they, we, i, you, him, her, etc.
-  2. Verb rule: Matches forms of 'to be', auxiliary verbs, modal verbs, and common
-     action verbs (play, study, write, read, etc.).
-  3. Adverb rule: Matches adverbs of manner, degree, and frequency (quickly,
-     slowly, carefully, very, always, etc.).
-  4. Adjective rule: Matches descriptive words (good, bad, happy, beautiful, big, etc.).
-  5. Preposition rule: Matches prepositions (in, on, at, to, from, under, over, etc.).
-  6. Conjunction rule: Matches connecting words (and, but, or, because, while, etc.).
-  7. Noun rule: Matches common nouns (boy, girl, school, book, dog, teacher, etc.).
-  8. Default rule (`[a-zA-Z]+`): Any alphabetical token not matched above is
-     flagged as "OTHER / UNRECOGNIZED WORD".
-  9. Delimiters, whitespace, and punctuation are skipped without interrupting lexing.
+B. RULES SECTION (%% ... %%):
+   Lex uses pattern matching where the first matching rule with the longest token
+   wins. Tokens are categorized according to their matched literal strings:
 
-- User Subroutines section:
-  - `yywrap()`: Returns 1 on EOF.
-  - `main()`: Binds `yyin` to file input if provided, otherwise interactive input.
-    Calls `yylex()`, and displays a classified token table followed by a total
-    count breakdown.
+   1. PRONOUN:
+      Pattern: `"he"|"she"|"it"|"they"|"we"|"you"|"i"`
+      Action:  `printf("%s : PRONOUN\n", yytext);`
+      Matches common personal pronouns.
+
+   2. VERB:
+      Pattern: `"is"|"am"|"are"|"was"|"were"|"go"|"eat"|"play"|"run"`
+      Action:  `printf("%s : VERB\n", yytext);`
+      Matches helping verbs and common action verbs.
+
+   3. ADVERB:
+      Pattern: `"quickly"|"slowly"|"always"|"never"`
+      Action:  `printf("%s : ADVERB\n", yytext);`
+      Matches adverbs describing manner or frequency.
+
+   4. ADJECTIVE:
+      Pattern: `"good"|"bad"|"big"|"small"|"beautiful"|"red"`
+      Action:  `printf("%s : ADJECTIVE\n", yytext);`
+      Matches descriptive adjectives.
+
+   5. PREPOSITION:
+      Pattern: `"in"|"on"|"at"|"under"|"with"|"from"|"to"`
+      Action:  `printf("%s : PREPOSITION\n", yytext);`
+      Matches spatial and relational prepositions.
+
+   6. CONJUNCTION:
+      Pattern: `"and"|"but"|"or"|"because"`
+      Action:  `printf("%s : CONJUNCTION\n", yytext);`
+      Matches coordinating and subordinating conjunctions.
+
+   7. NOUN:
+      Pattern: `"boy"|"girl"|"dog"|"cat"|"book"|"school"|"teacher"`
+      Action:  `printf("%s : NOUN\n", yytext);`
+      Matches common naming nouns.
+
+   8. FALLTHROUGH RULE (OTHER):
+      Pattern: `[a-zA-Z]+`
+      Action:  `printf("%s : OTHER\n", yytext);`
+      Any alphabetical word not matching the specific lists above falls through
+      to this general rule and is labeled as "OTHER".
+
+   9. DELIMITERS AND PUNCTUATION:
+      Pattern: `[ \t\n.,!?]+ ;`
+      Discards spaces, tabs, newlines, and punctuation marks (`.`, `,`, `!`, `?`).
+
+      Pattern: `. ;`
+      Discards any other remaining unmatched characters.
+
+C. AUXILIARY C CODE SECTION:
+   - `int yywrap()`:
+     - Called when End-of-File (EOF) is reached.
+     - Returning 1 indicates no further input is to be scanned, ending `yylex()`.
+
+   - `int main()`:
+     - Prompts the user: `printf("Enter a sentence:\n");`.
+     - Calls `yylex()` to scan input.
+     - Returns 0 upon completion.
 
 3. COMPILATION AND EXECUTION STEPS:
 --------------------------------------------------------------------------------
@@ -53,63 +84,44 @@ Prerequisites:
   - GCC (C Compiler)
 
 On Linux / Ubuntu / WSL / macOS:
-  Step 1: Generate lexical analyzer in C:
+  Step 1: Generate C source code from the Lex file:
           $ flex pos.l
-          (Produces `lex.yy.c`)
+          (Generates `lex.yy.c`)
 
-  Step 2: Compile the scanner:
+  Step 2: Compile the generated C code with GCC:
           $ gcc lex.yy.c -o pos
 
-  Step 3: Run the executable with a text file:
-          $ ./pos sample.txt
-
-  Interactive Mode:
+  Step 3: Run the executable:
           $ ./pos
-          Enter sentence: "He quickly wrote a good book."
-          Press [Ctrl + D] (Linux/macOS) or [Ctrl + Z then Enter] (Windows).
+
+  Step 4: Type your sentence, then press:
+          - [Ctrl + D] on Linux/macOS to stop.
+          - Or pass a text file directly:
+            $ ./pos < sample.txt
 
 On Windows (using WinFlexBison / MinGW):
   Step 1: win_flex pos.l
   Step 2: gcc lex.yy.c -o pos.exe
-  Step 3: pos.exe sample.txt
+  Step 3: pos.exe
+  Step 4: Type text and press [Ctrl + Z] followed by [Enter] to terminate.
 
-4. EXPECTED OUTPUT (for sample.txt):
+4. SAMPLE RUN:
 --------------------------------------------------------------------------------
-TOKEN              : PART OF SPEECH
-------------------------------------------
-The                : OTHER / UNRECOGNIZED WORD
-smart              : ADJECTIVE
-girl               : NOUN
-quickly            : ADVERB
-wrote              : VERB
-a                  : OTHER / UNRECOGNIZED WORD
-good               : ADJECTIVE
-book               : NOUN
-in                 : PREPOSITION
-the                : OTHER / UNRECOGNIZED WORD
-school             : NOUN
-She                : PRONOUN
-and                : CONJUNCTION
-he                 : PRONOUN
-walk               : VERB
-slowly             : ADVERB
-to                 : PREPOSITION
-the                : OTHER / UNRECOGNIZED WORD
-big                : ADJECTIVE
-house              : NOUN
-because            : CONJUNCTION
-it                 : PRONOUN
-is                 : VERB
-cold               : ADJECTIVE
-outside            : PREPOSITION
-------------------------------------------
-SUMMARY:
-  Pronouns:     3
-  Verbs:        3
-  Adverbs:      2
-  Adjectives:   4
-  Prepositions: 3
-  Conjunctions: 2
-  Nouns:        4
-  Other Words:  4
-------------------------------------------
+Input:
+--------------------------------------------------
+Enter a sentence:
+he is a good boy and runs quickly
+[Ctrl + D]
+--------------------------------------------------
+
+Output:
+--------------------------------------------------
+he : PRONOUN
+is : VERB
+a : OTHER
+good : ADJECTIVE
+boy : NOUN
+and : CONJUNCTION
+runs : OTHER
+quickly : ADVERB
+--------------------------------------------------

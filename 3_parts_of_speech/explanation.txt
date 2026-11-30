@@ -1,0 +1,115 @@
+================================================================================
+PROGRAM 3: RECOGNIZE MULTIPLE PARTS OF SPEECH
+================================================================================
+
+1. PROBLEM STATEMENT:
+--------------------------------------------------------------------------------
+Write a Lex program that parses input text and categorizes words into multiple
+parts of speech, including:
+  1. Pronouns
+  2. Verbs
+  3. Adverbs
+  4. Adjectives
+  5. Prepositions
+  6. Conjunctions
+  7. Nouns
+  8. Other / Unrecognized words
+
+2. LEX FILE STRUCTURE EXPLANATION (pos.l):
+--------------------------------------------------------------------------------
+- Option `%option caseless`:
+  Ensures word comparisons are case-insensitive so words at the start of
+  sentences (e.g., "She", "The", "Quickly") match identical lowercase patterns.
+
+- Declarations section (%{ ... %}):
+  - Counters for each part of speech category.
+  - Standard I/O headers.
+
+- Rules section (%% ... %%):
+  Tokens are tested against ordered rules:
+  1. Pronoun rule: Matches words like he, she, it, they, we, i, you, him, her, etc.
+  2. Verb rule: Matches forms of 'to be', auxiliary verbs, modal verbs, and common
+     action verbs (play, study, write, read, etc.).
+  3. Adverb rule: Matches adverbs of manner, degree, and frequency (quickly,
+     slowly, carefully, very, always, etc.).
+  4. Adjective rule: Matches descriptive words (good, bad, happy, beautiful, big, etc.).
+  5. Preposition rule: Matches prepositions (in, on, at, to, from, under, over, etc.).
+  6. Conjunction rule: Matches connecting words (and, but, or, because, while, etc.).
+  7. Noun rule: Matches common nouns (boy, girl, school, book, dog, teacher, etc.).
+  8. Default rule (`[a-zA-Z]+`): Any alphabetical token not matched above is
+     flagged as "OTHER / UNRECOGNIZED WORD".
+  9. Delimiters, whitespace, and punctuation are skipped without interrupting lexing.
+
+- User Subroutines section:
+  - `yywrap()`: Returns 1 on EOF.
+  - `main()`: Binds `yyin` to file input if provided, otherwise interactive input.
+    Calls `yylex()`, and displays a classified token table followed by a total
+    count breakdown.
+
+3. COMPILATION AND EXECUTION STEPS:
+--------------------------------------------------------------------------------
+Prerequisites:
+  - Flex (or Lex)
+  - GCC (C Compiler)
+
+On Linux / Ubuntu / WSL / macOS:
+  Step 1: Generate lexical analyzer in C:
+          $ flex pos.l
+          (Produces `lex.yy.c`)
+
+  Step 2: Compile the scanner:
+          $ gcc lex.yy.c -o pos
+
+  Step 3: Run the executable with a text file:
+          $ ./pos sample.txt
+
+  Interactive Mode:
+          $ ./pos
+          Enter sentence: "He quickly wrote a good book."
+          Press [Ctrl + D] (Linux/macOS) or [Ctrl + Z then Enter] (Windows).
+
+On Windows (using WinFlexBison / MinGW):
+  Step 1: win_flex pos.l
+  Step 2: gcc lex.yy.c -o pos.exe
+  Step 3: pos.exe sample.txt
+
+4. EXPECTED OUTPUT (for sample.txt):
+--------------------------------------------------------------------------------
+TOKEN              : PART OF SPEECH
+------------------------------------------
+The                : OTHER / UNRECOGNIZED WORD
+smart              : ADJECTIVE
+girl               : NOUN
+quickly            : ADVERB
+wrote              : VERB
+a                  : OTHER / UNRECOGNIZED WORD
+good               : ADJECTIVE
+book               : NOUN
+in                 : PREPOSITION
+the                : OTHER / UNRECOGNIZED WORD
+school             : NOUN
+She                : PRONOUN
+and                : CONJUNCTION
+he                 : PRONOUN
+walk               : VERB
+slowly             : ADVERB
+to                 : PREPOSITION
+the                : OTHER / UNRECOGNIZED WORD
+big                : ADJECTIVE
+house              : NOUN
+because            : CONJUNCTION
+it                 : PRONOUN
+is                 : VERB
+cold               : ADJECTIVE
+outside            : PREPOSITION
+------------------------------------------
+SUMMARY:
+  Pronouns:     3
+  Verbs:        3
+  Adverbs:      2
+  Adjectives:   4
+  Prepositions: 3
+  Conjunctions: 2
+  Nouns:        4
+  Other Words:  4
+------------------------------------------

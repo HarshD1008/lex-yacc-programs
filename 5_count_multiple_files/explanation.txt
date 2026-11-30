@@ -1,0 +1,77 @@
+================================================================================
+PROGRAM 5: COUNT CHARACTERS, WORDS, AND LINES FROM MULTIPLE FILES
+================================================================================
+
+1. PROBLEM STATEMENT:
+--------------------------------------------------------------------------------
+Write a Lex program that takes multiple files as command line arguments, counts
+the number of characters, words, and lines in each individual file, displays a
+formatted comparison table, and calculates the total counts across all files
+(analogous to Unix `wc`).
+
+2. LEX FILE STRUCTURE EXPLANATION (multi_count.l):
+--------------------------------------------------------------------------------
+- Declarations section (%{ ... %}):
+  - Per-file counters: `file_chars`, `file_words`, `file_lines`.
+  - Global total counters: `total_chars`, `total_words`, `total_lines`.
+
+- Rules section (%% ... %%):
+  - `\n`: Increments both `file_lines` and `file_chars`.
+  - `[ \t]+`: Matches whitespace and tabs. Adds matched length (`yyleng`) to
+    `file_chars`.
+  - `[a-zA-Z0-9_]+`: Matches word tokens. Increments `file_words` and adds
+    `yyleng` to `file_chars`.
+  - `.`: Matches all other individual characters and increments `file_chars`.
+
+- User Subroutines section:
+  - `yywrap()`: Returns 1 to signal end of file to the scanner.
+  - Multi-file scanning mechanism (`yyrestart(fp)`):
+    - A standard loop `for (int i = 1; i < argc; i++)` iterates through all
+      command line arguments.
+    - Each file is opened with `fopen(argv[i], "r")`.
+    - Per-file counters are reset to 0.
+    - `yyrestart(fp)` resets Flex internal state and buffers, directing input to
+      the newly opened file.
+    - `yylex()` executes scanning for that specific file.
+    - Once `yylex()` finishes on EOF, the file is closed (`fclose(fp)`).
+    - Per-file counts are printed in aligned table columns.
+    - Counts are added to the cumulative totals (`total_lines`, `total_words`,
+      `total_chars`).
+    - After processing all arguments, if more than one file was supplied, a
+      "TOTAL" row is printed.
+
+3. COMPILATION AND EXECUTION STEPS:
+--------------------------------------------------------------------------------
+Prerequisites:
+  - Flex (or Lex)
+  - GCC (C Compiler)
+
+On Linux / Ubuntu / WSL / macOS:
+  Step 1: Generate C code from Flex:
+          $ flex multi_count.l
+          (Generates `lex.yy.c`)
+
+  Step 2: Compile with GCC:
+          $ gcc lex.yy.c -o multi_count
+
+  Step 3: Run with multiple files:
+          $ ./multi_count file1.txt file2.txt file3.txt
+
+  Single file test:
+          $ ./multi_count file1.txt
+
+On Windows (using WinFlexBison / MinGW):
+  Step 1: win_flex multi_count.l
+  Step 2: gcc lex.yy.c -o multi_count.exe
+  Step 3: multi_count.exe file1.txt file2.txt file3.txt
+
+4. EXPECTED OUTPUT:
+--------------------------------------------------------------------------------
+FILENAME                       LINES      WORDS   CHARACTERS
+---------------------------------------------------------------
+file1.txt                          3         11           78
+file2.txt                          4         18          137
+file3.txt                          3          9           67
+---------------------------------------------------------------
+TOTAL (All files)                 10         38          282
+===============================================================

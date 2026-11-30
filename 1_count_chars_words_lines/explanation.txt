@@ -1,0 +1,84 @@
+================================================================================
+PROGRAM 1: COUNT CHARACTERS, WORDS, LINES, AND SENTENCES IN A GIVEN FILE
+================================================================================
+
+1. PROBLEM STATEMENT:
+--------------------------------------------------------------------------------
+Write a Lex program to count the number of characters, words, and lines/sentences
+in a given input file.
+
+2. LEX FILE STRUCTURE EXPLANATION (count.l):
+--------------------------------------------------------------------------------
+A Lex specification file consists of three sections separated by '%%':
+    Definitions / Declarations
+    %%
+    Rules (Regular Expressions and Actions)
+    %%
+    Auxiliary C code (main function, helper functions)
+
+In `count.l`:
+- Definitions section (%{ ... %}):
+  - Declares global integer counters: `char_count`, `word_count`, `line_count`, 
+    and `sentence_count`.
+  - Includes standard I/O library `<stdio.h>`.
+
+- Rules section (%% ... %%):
+  - `\n`: Matches newline character. Increments `line_count` and `char_count`.
+  - `[ \t]+`: Matches whitespace (spaces and tabs). Adds matched length 
+    (`yyleng`) to `char_count` without incrementing word count.
+  - `[.?!]`: Matches sentence-ending punctuation marks. Increments `sentence_count` 
+    and `char_count`.
+  - `[a-zA-Z0-9_]+`: Matches any alphanumeric sequence (a word). Increments 
+    `word_count` and adds the token's length (`yyleng`) to `char_count`.
+  - `.`: Matches any single character not matched by earlier rules (e.g., symbols,
+    commas). Increments `char_count`.
+
+- User Subroutines section:
+  - `int yywrap(void)`: Called by Lex when the scanner encounters End-of-File (EOF).
+    Returning 1 tells the scanner to terminate processing.
+  - `main(int argc, char *argv[])`:
+    - Checks if a file path argument was passed via command line.
+    - If passed, opens the file and assigns the file pointer to `yyin` (the standard
+      input pointer for Lex/Flex).
+    - If no file is provided, falls back to standard input (interactive terminal).
+    - Calls `yylex()` to execute the lexical analysis.
+    - Displays the final formatted report of lines, words, characters, and sentences.
+
+3. COMPILATION AND EXECUTION STEPS:
+--------------------------------------------------------------------------------
+Prerequisites:
+  - Flex (or Lex)
+  - GCC (C Compiler)
+
+On Linux / Ubuntu / WSL / macOS:
+  Step 1: Generate C scanner source code from the Lex specification:
+          $ flex count.l
+          (This generates a file named `lex.yy.c`)
+
+  Step 2: Compile the generated C file using gcc:
+          $ gcc lex.yy.c -o count
+          (If needed on some older systems, link with `-lfl`: gcc lex.yy.c -lfl -o count)
+
+  Step 3: Run the compiled executable with a file:
+          $ ./count sample.txt
+
+  Alternative (Interactive input from terminal):
+          $ ./count
+          Type your text here.
+          Press [Ctrl + D] (Linux/macOS) or [Ctrl + Z then Enter] (Windows) to end input.
+
+On Windows (using WinFlexBison or MinGW):
+  Step 1: win_flex count.l
+  Step 2: gcc lex.yy.c -o count.exe
+  Step 3: count.exe sample.txt
+
+4. EXPECTED OUTPUT (for sample.txt):
+--------------------------------------------------------------------------------
+========================================
+           FILE STATISTICS              
+========================================
+ Lines:      5
+ Words:      31
+ Characters: 219
+ Sentences:  5
+========================================

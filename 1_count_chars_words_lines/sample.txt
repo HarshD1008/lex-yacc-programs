@@ -1,0 +1,5 @@
+Hello world!
+This is a sample text file for Lex program testing.
+Lex is a tool used for generating lexical analyzers.
+It counts characters, words, lines, and sentences accurately.
+Have a great day!

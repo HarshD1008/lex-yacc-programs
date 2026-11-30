@@ -1,0 +1,90 @@
+================================================================================
+PROGRAM 2: RECOGNIZE VERBS IN A GIVEN SENTENCE
+================================================================================
+
+1. PROBLEM STATEMENT:
+--------------------------------------------------------------------------------
+Write a Lex program that identifies and recognizes whether each word in a given
+input sentence or text file is a Verb or Not a Verb.
+
+2. LEX FILE STRUCTURE EXPLANATION (verbs.l):
+--------------------------------------------------------------------------------
+- Option `%option caseless`:
+  Instructs Flex to match patterns without case sensitivity, so "Is", "is", and
+  "IS" are all treated equivalently without having to write duplicate patterns.
+
+- Declarations section (%{ ... %}):
+  - Declares counters `verb_count` and `non_verb_count`.
+  - Includes `<stdio.h>` and `<string.h>`.
+
+- Rules section (%% ... %%):
+  Lex resolves matching conflicts using two primary rules:
+    Rule 1: Longest match wins.
+    Rule 2: If lengths are equal, the first rule listed in the file wins.
+
+  Because of Rule 2:
+  - First Rule: A comprehensive list of common helping verbs (is, am, are, was,
+    were, do, does, did, have, has, had, will, would, can, could, should, etc.)
+    and action verbs (go, write, read, play, study, speak, run, dance, etc.).
+    When a word matches this pattern, it is classified as "VERB" and `verb_count`
+    is incremented.
+  - Second Rule (`[a-zA-Z]+`): Any word that does not match the verb list falls
+    through to this general rule and is classified as "NOT A VERB".
+  - Subsequent Rules: Ignores spaces, tabs, punctuation marks, and newlines.
+
+- User Subroutines section:
+  - `int yywrap(void)`: Returns 1 indicating the scanner should stop at EOF.
+  - `main(int argc, char *argv[])`:
+    - Checks for file arguments (`argv[1]`). If present, directs `yyin` to the file.
+    - Otherwise, provides an interactive prompt for live terminal input.
+    - Calls `yylex()`.
+    - Outputs summary counts of total verbs and non-verbs.
+
+3. COMPILATION AND EXECUTION STEPS:
+--------------------------------------------------------------------------------
+Prerequisites:
+  - Flex (or Lex)
+  - GCC (C Compiler)
+
+On Linux / Ubuntu / WSL / macOS:
+  Step 1: Generate the scanner C code:
+          $ flex verbs.l
+          (Generates `lex.yy.c`)
+
+  Step 2: Compile with GCC:
+          $ gcc lex.yy.c -o verbs
+
+  Step 3: Run with sample file:
+          $ ./verbs sample.txt
+
+  Interactive Mode:
+          $ ./verbs
+          Type sentence: "They will dance and sing joyfully."
+          Press [Ctrl + D] (Linux/macOS) or [Ctrl + Z then Enter] (Windows).
+
+On Windows (using WinFlexBison / MinGW):
+  Step 1: win_flex verbs.l
+  Step 2: gcc lex.yy.c -o verbs.exe
+  Step 3: verbs.exe sample.txt
+
+4. EXPECTED OUTPUT (for sample.txt snippet):
+--------------------------------------------------------------------------------
+WORD                    CLASSIFICATION
+------------------------------------------
+The                  -> NOT A VERB
+students             -> NOT A VERB
+study                -> VERB
+hard                 -> NOT A VERB
+every                -> VERB / NOT A VERB (NOT A VERB)
+day                  -> NOT A VERB
+She                  -> NOT A VERB
+is                   -> VERB
+writing              -> NOT A VERB
+a                    -> NOT A VERB
+letter               -> NOT A VERB
+while                -> NOT A VERB
+he                   -> NOT A VERB
+reads                -> VERB
+a                    -> NOT A VERB
+book                 -> NOT A VERB
+------------------------------------------
